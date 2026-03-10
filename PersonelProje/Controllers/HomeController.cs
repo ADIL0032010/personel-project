@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PersonelProje.Models;
 
+
 namespace PersonelProje.Controllers
 {
     public class HomeController : Controller
@@ -10,11 +11,20 @@ namespace PersonelProje.Controllers
 
         public IActionResult Index()
         {
+            // Veritabaný yoksa oluþturur (Þifreyi doðru yazarsan burayý geçer)
             _db.Database.EnsureCreated();
-            var liste = _db.Personeller.ToList() ?? new List<Personel>();
+
+            // Verileri çek
+            var liste = _db.Personeller.ToList();
+
+            // Eðer liste null ise boþ bir liste gönder ki sayfa patlamasýn
+            if (liste == null)
+            {
+                liste = new List<Personel>();
+            }
+
             return View(liste);
         }
-
         [HttpPost]
         public IActionResult PersonelEkle(Personel yeni)
         {
@@ -58,5 +68,6 @@ namespace PersonelProje.Controllers
         {
             return View();
         }
+
     }
 }

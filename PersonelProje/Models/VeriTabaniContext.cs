@@ -1,17 +1,29 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using PersonelProje.Models;
+using Microsoft.Extensions.Configuration;
 
 namespace PersonelProje.Models
 {
-    // DbContext'in C'si mutlaka BÜYÜK olmalı
     public class VeriTabaniContext : DbContext
     {
-        // DbSet'in S'si BÜYÜK olmalı
-        public DbSet<Personel> Personeller { get; set; } = null!;
+        public DbSet<Personel> Personeller { get; set; }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            optionsBuilder.UseSqlite("Data Source=personel.db");
+            var config = new ConfigurationBuilder()
+                .SetBasePath(Directory.GetCurrentDirectory())
+                .AddJsonFile("appsettings.json")
+                .Build();
+
+            var secim = config["VeritabanıAyari:SecilenVeritabanı"];
+
+            if (secim == "MSSQL")
+            {
+                optionsBuilder.UseSqlServer(config["VeritabanıAyari:MSSQL_Connection"]);
+            }
+            else
+            {
+                optionsBuilder.UseSqlite(config["VeritabanıAyari:SQLite_Connection"]);
+            }
         }
     }
 }
